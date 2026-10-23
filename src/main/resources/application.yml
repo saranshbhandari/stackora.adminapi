@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: stackora-admin-api
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/stackora_admin}
+  jackson:
+    deserialization:
+      # Missing booleans (e.g. "active") default to false instead of failing the request
+      fail-on-null-for-primitives: false
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
+
+server:
+  port: ${PORT:8080}
+
+stackora:
+  cors:
+    allowed-origins:
+      - http://localhost:4200
+  session:
+    issuer: stackora-admin
+    # Dev-only signing key for the userToken handed to sub-apps. Override in every real environment.
+    token-secret: ${STACKORA_TOKEN_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    token-ttl: 8h
+  seed:
+    enabled: ${STACKORA_SEED:true}
+    demo-app-url: ${STACKORA_DEMO_APP_URL:http://localhost:4200/sample-apps/iframe-demo.html}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
