@@ -38,7 +38,7 @@ public class ContractController {
                             "description", "Reply to APP_READY / CONTEXT_REQUEST. accessFlags are this app's flags only."),
                     Map.of("type", "CONTEXT_UPDATED", "payload", "same as USER_CONTEXT",
                             "description", "Pushed when the signed-in user or their token changes."),
-                    Map.of("type", "ERROR", "payload", "{ code: UNKNOWN_APP | INACTIVE | NO_ACCESS, message }",
+                    Map.of("type", "ERROR", "payload", "{ code: UNKNOWN_APP | NO_ACCESS, message }",
                             "description", "The host refuses to hand out context.")),
             "transports", Map.of(
                     "IFRAME", "window.postMessage; host checks event.source and event.origin against the app URL "
