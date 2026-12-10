@@ -174,8 +174,10 @@ need to look something up.
 > Check each grant:
 > - If the same `appId` appears twice, return 400 `"App '<appId>' is listed more than once"`.
 > - If the app doesn't exist, return 400 `"Unknown app '<appId>'"`.
-> - If `allFeatures` is false, every flag must be a code defined on that app. Otherwise return 400
->   `"App '<appId>' does not define flags [X, Y]"`.
+> - If `allFeatures` is false, every entry in the grant's `flags` must match the `code` of one of that app's
+>   existing `accessFlags` (from Step 7). Otherwise return 400 `"App '<appId>' does not define flags [X, Y]"`.
+>   Don't add any new field to apps: `flags` exists only on the role grant, and `accessFlags` is the only list
+>   of flags an app has.
 
 ---
 
