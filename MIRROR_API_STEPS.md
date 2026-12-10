@@ -264,6 +264,9 @@ one app with all of demo's flags and `grantedVia: ["ADMIN","VIEWER"]`.
 >   - `iat`
 >   - `exp`: `iat` + TTL (configurable, default 8h)
 
+> **Note:** this token is what the dashboard hands to child apps. The handshake itself (APP_READY → USER_CONTEXT
+> over postMessage or Native Federation) runs in the dashboard, not in this API. See `MIRROR_HANDSHAKE_STEPS.md`.
+
 ---
 
 ## Step 14 — Contract endpoint

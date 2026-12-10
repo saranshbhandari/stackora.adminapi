@@ -297,7 +297,9 @@ Standard framework messages are used where no custom message exists, e.g. `"must
 
 ## 7. `GET /api/contract` (static JSON)
 
-This describes the message protocol between the host and its sub-apps. Return it as is:
+This describes the message protocol between the host and its sub-apps. The API only serves this description;
+the handshake itself runs in the dashboard and child apps. See `MIRROR_HANDSHAKE_STEPS.md` for the full
+behaviour. Return it as is:
 ```json
 {
   "protocol": "stackora",
