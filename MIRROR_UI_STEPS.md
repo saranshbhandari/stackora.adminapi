@@ -5,7 +5,9 @@ based on the existing admin UI (`stackora.adminui`).
 
 **Scope**
 - **No sign-in, no JWT.** API Step 13 is skipped, so the UI has no login page and calls the API directly.
-- **No dashboard for hosting child apps.** That needs a session token; it's covered later by `MIRROR_HANDSHAKE_STEPS.md`.
+- **No dashboard.** This app only manages apps and access. The dashboard that shows apps to users is a separate
+  project. It reads `GET /api/user-access/{userId}` for the user's apps and flags, and follows
+  `MIRROR_HANDSHAKE_STEPS.md` to pass user info to child apps.
 
 **Do API Step 12b first.** It's in `MIRROR_API_STEPS.md` and adds paging and search to the users and roles lists.
 Steps U8, U9 and U11 depend on it.
