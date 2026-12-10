@@ -247,6 +247,9 @@ one app with all of demo's flags and `grantedVia: ["ADMIN","VIEWER"]`.
 
 ## Step 12b — Paging and search for users and roles (recommended before the UI)
 
+**Prefer `MIRROR_API_STEP_12B.md`.** It splits this step into four smaller prompts and documents the response
+format with examples. The summary below is the same requirement in one block.
+
 > The user and role lists can grow large. Change `GET /api/users` and `GET /api/roles` so they're searched and
 > paged on the server.
 >
