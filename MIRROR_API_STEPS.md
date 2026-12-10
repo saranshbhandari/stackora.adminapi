@@ -245,6 +245,39 @@ one app with all of demo's flags and `grantedVia: ["ADMIN","VIEWER"]`.
 
 ---
 
+## Step 12b — Paging and search for users and roles (recommended before the UI)
+
+> The user and role lists can grow large. Change `GET /api/users` and `GET /api/roles` so they're searched and
+> paged on the server.
+>
+> Query parameters:
+> - `search`: optional. Case-insensitive "contains" match.
+>   - Users: matches `userId`, `userName` or `email`.
+>   - Roles: matches `roleId`, `roleName` or `description`.
+>   - **Escape regex special characters** in the input, so `a.b` matches literally.
+> - `page`: 0-based, default `0`.
+> - `size`: default `20`, maximum `100`. Values above 100 are capped at 100; `size < 1` or `page < 0` returns 400.
+> - Users only:
+>   - `roleId`: optional, returns only users whose `roleIds` contain it.
+>   - `active`: optional, `true` or `false`.
+>
+> Response (the same shape for both):
+> ```json
+> { "items": [ ... ], "page": 0, "size": 20, "totalItems": 135, "totalPages": 7 }
+> ```
+> `items` keeps the existing response shapes. Sort case-insensitively by `userName` or `roleName` (use a Mongo
+> collation with strength 2), and break ties by id so the paging is stable.
+>
+> Add indexes on `users.userName`, `users.roleIds` and `roles.roleName`.
+>
+> Don't change `GET /api/apps` (still a plain array, because apps are few), `GET /api/user-access/{userId}`, or
+> any of the other endpoints.
+
+**Check:** with 25 users, `?size=10&page=2` returns 5 items and `totalPages: 3`. `?search=DOE` finds `jdoe`.
+`?roleId=VIEWER&active=true` filters correctly.
+
+---
+
 ## Step 13 — Dev sign-in + JWT
 
 > Add `POST /api/session` with body `{ "userId": "..." }`. `userId` is required and can't be blank. No password is
