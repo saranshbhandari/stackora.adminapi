@@ -1,7 +1,16 @@
-# Stackora Admin UI — Step-by-Step Prompts
+# User & Entitlement Manager UI — Step-by-Step Prompts
 
-Admin screens for apps, roles and users, plus an **Access check** screen that shows what a user can open. They're
-based on the existing admin UI (`stackora.adminui`).
+Screens for managing apps, roles and users, plus an **Access check** screen that shows what a user can open. They
+all sit under one **User & Entitlement Manager** menu, with routes under `/entitlements/...`. The screens are based
+on the existing admin UI (`stackora.adminui`).
+
+```
+User & Entitlement Manager
+├── Apps            /entitlements/apps
+├── Roles           /entitlements/roles
+├── Users           /entitlements/users
+└── Access check    /entitlements/access-check
+```
 
 **Scope**
 - **No sign-in, no JWT.** API Step 13 is skipped, so the UI has no login page and calls the API directly.
@@ -9,8 +18,8 @@ based on the existing admin UI (`stackora.adminui`).
   project. It reads `GET /api/user-access/{userId}` for the user's apps and flags, and follows
   `MIRROR_HANDSHAKE_STEPS.md` to pass user info to child apps.
 
-**Do API Step 12b first.** It's in `MIRROR_API_STEPS.md` and adds paging and search to the users and roles lists.
-Steps U8, U9 and U11 depend on it.
+**API Step 12b must be done first** (`MIRROR_API_STEP_12B.md`). The users and roles lists return
+`{ items, page, size, totalItems, totalPages }`, and steps U7–U11 rely on that.
 
 Give these prompts to your AI one at a time, in order.
 
@@ -34,14 +43,30 @@ Give these prompts to your AI one at a time, in order.
 
 > Create the Angular app with Bootstrap 5, ng-bootstrap and bootstrap-icons, plus the `/api` dev proxy.
 >
-> Layout:
+> **Layout**
 > - A dark top navbar with the brand "Stackora".
-> - A left sidebar with links: Apps (`/admin/apps`), Roles (`/admin/roles`), Users (`/admin/users`) and
->   Access check (`/admin/access-check`). Highlight the active link.
-> - The main content area is on the right. On a phone, the sidebar stacks above the content.
+> - A left sidebar with one menu group, **User & Entitlement Manager** (icon `bi-shield-lock`). It's collapsible
+>   and starts expanded, and it contains these links:
+>   - Apps (`/entitlements/apps`, icon `bi-app-indicator`)
+>   - Roles (`/entitlements/roles`, icon `bi-person-badge`)
+>   - Users (`/entitlements/users`, icon `bi-people`)
+>   - Access check (`/entitlements/access-check`, icon `bi-person-check`)
+> - Highlight the active link. Keep it highlighted on sub-pages too, so `/entitlements/apps/new` highlights Apps.
+>   The group header stays highlighted while any of its pages is open.
+> - Define the menu as data (a list of groups, each with a label, an icon and child links), so more groups can be
+>   added later without changing the sidebar's template.
+> - The main content area is on the right. On a phone, the sidebar collapses behind a menu button in the navbar.
+> - Every page starts with a breadcrumb: `User & Entitlement Manager / Apps`, or on forms
+>   `User & Entitlement Manager / Apps / New app` or `… / Apps / <appId>`. Each part links back to its page.
 >
-> Routes: lazy-load every page. `/` redirects to `/admin/apps`, and unknown routes redirect to `/`. Give each page a
-> browser title like `Apps · Stackora`.
+> **Routes**
+> - All pages are children of one parent route, `entitlements`, and every page is lazy-loaded.
+> - `/` and `/entitlements` both redirect to `/entitlements/apps`. Unknown routes also redirect there.
+> - Child routes: `apps`, `apps/new`, `apps/:appId`, `roles`, `roles/new`, `roles/:roleId`, `users`, `users/new`,
+>   `users/:userId` and `access-check`.
+> - Give each page a browser title like `Apps · User & Entitlement Manager`.
+> - Enable component input binding, so route params and query params arrive as component inputs.
+>
 > Add a placeholder component for each page for now.
 
 ---
@@ -99,7 +124,7 @@ Give these prompts to your AI one at a time, in order.
 
 ---
 
-## Step U4 — Apps list (`/admin/apps`)
+## Step U4 — Apps list (`/entitlements/apps`)
 
 > Table columns:
 > - **App**: icon (32px), name, and appId in small grey text
@@ -107,10 +132,10 @@ Give these prompts to your AI one at a time, in order.
 > - **URL**: shortened
 > - **Flags**: one monospace badge per flag code, with the description as a tooltip
 > - **Status**: a toggle switch that calls `setActive`, then shows the toast "<name> activated" or "<name> deactivated"
-> - **Actions**: Edit (goes to `/admin/apps/{appId}`) and Delete
+> - **Actions**: Edit (goes to `/entitlements/apps/{appId}`) and Delete
 >
 > Above the table, add a title, a client-side search box (matching name or appId) and a "New app" button that goes
-> to `/admin/apps/new`.
+> to `/entitlements/apps/new`.
 >
 > Delete asks for confirmation ("Delete <name> (<appId>)?"), then calls the API.
 > - On success, show a toast and reload the list.
@@ -122,7 +147,7 @@ Give these prompts to your AI one at a time, in order.
 
 ---
 
-## Step U5 — App form (`/admin/apps/new` and `/admin/apps/:appId`)
+## Step U5 — App form (`/entitlements/apps/new` and `/entitlements/apps/:appId`)
 
 > Use a reactive form with two cards.
 >
@@ -150,7 +175,7 @@ Give these prompts to your AI one at a time, in order.
 >   - Send `federation: null` for iFrame apps.
 >   - Send `null` for an empty description.
 >   - Trim the URL and the flag codes.
-> - Call create or update. On success, toast "Saved <name>" and navigate to `/admin/apps`.
+> - Call create or update. On success, toast "Saved <name>" and navigate to `/entitlements/apps`.
 > - On error, keep the form as it is and show the API's field errors under the matching inputs (e.g.
 >   `accessFlags[0].code`). The toast still appears.
 >
@@ -175,7 +200,7 @@ Give these prompts to your AI one at a time, in order.
 
 ---
 
-## Step U7 — Roles list (`/admin/roles`)
+## Step U7 — Roles list (`/entitlements/roles`)
 
 > Columns:
 > - **Role**: roleName, and roleId in monospace
@@ -193,7 +218,7 @@ Give these prompts to your AI one at a time, in order.
 
 ---
 
-## Step U8 — Role form (`/admin/roles/new` and `/admin/roles/:roleId`)
+## Step U8 — Role form (`/entitlements/roles/new` and `/entitlements/roles/:roleId`)
 
 > **Role card**
 > - **Role ID**: required, max 64, pattern `^[A-Za-z0-9_-]+$`, monospace font, placeholder `SUPPORT_AGENT`. Disabled
@@ -218,7 +243,7 @@ Give these prompts to your AI one at a time, in order.
 
 ---
 
-## Step U9 — Users list (`/admin/users`)
+## Step U9 — Users list (`/entitlements/users`)
 
 > Columns:
 > - **User**: userName, with `userId · email` in small grey text below
@@ -226,7 +251,7 @@ Give these prompts to your AI one at a time, in order.
 > - **Primary role**: a blue badge
 > - **Status**: an Active/Inactive badge
 > - **Actions**:
->   - **Check access**: an icon button that goes to `/admin/access-check?userId=<id>`
+>   - **Check access**: an icon button that goes to `/entitlements/access-check?userId=<id>`
 >   - **Edit**
 >   - **Delete**: asks for confirmation
 >
@@ -242,7 +267,7 @@ Give these prompts to your AI one at a time, in order.
 
 ---
 
-## Step U10 — User form (`/admin/users/new` and `/admin/users/:userId`)
+## Step U10 — User form (`/entitlements/users/new` and `/entitlements/users/:userId`)
 
 > **User card**
 > - **User ID**: required, max 64, pattern `^[A-Za-z0-9._@-]+$`. Disabled in edit mode.
@@ -267,7 +292,7 @@ Give these prompts to your AI one at a time, in order.
 
 ---
 
-## Step U11 — Access check (`/admin/access-check`)
+## Step U11 — Access check (`/entitlements/access-check`)
 
 > The goal of this page is to pick a user and see exactly which apps and flags they effectively have.
 >
