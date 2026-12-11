@@ -302,3 +302,74 @@ one app with all of demo's flags and `grantedVia: ["ADMIN","VIEWER"]`.
 > - `updatedAt` changes on create, update, status change, icon upload and icon removal. `createdAt` never changes.
 > - All three list endpoints are sorted case-insensitively by display name.
 > - Every error uses the Problem Details format from Step 1.
+
+
+
+
+
+12b-1: Page response + paging for users
+
+Add server-side paging to GET /api/users.
+
+Create a generic response type PageResponse<T>:
+{ "items": [ ... ], "page": 0, "size": 20, "totalItems": 135, "totalPages": 7 }
+
+totalPages is ceil(totalItems / size), and 0 when there are no items.
+
+GET /api/users now accepts these query parameters:
+page: 0-based, default 0. If it's negative, return 400.
+size: default 20. If it's less than 1, return 400. If it's above 100, use 100 (cap it, don't error).
+
+The 400s use the existing problem-detail format (title Validation failed), with the parameter under
+errors, e.g. {"page": "must be greater than or equal to 0"}.
+
+Query Mongo with skip/limit plus a separate count. Don't load all users into memory.
+Sort by userName case-insensitively, then by _id so the order is stable. Use a Mongo collation with
+strength 2. If the in-memory test Mongo doesn't support collation, tell me; don't silently drop it.
+Each item in items keeps the existing UserResponse shape. Don't change any other endpoint.
+
+Tests: with 25 users, ?size=10&page=2 returns 5 items and totalPages: 3. A page past the end returns
+items: [] with the correct totals. size=500 is capped at 100. page=-1 returns 400.
+
+12b-2: Search + filters for users
+
+Add optional filters to GET /api/users, combined with AND:
+
+search: case-insensitive "contains" match on _id (userId), userName or email, combined with OR.
+Trim it. If it's blank, ignore it.
+Escape regex special characters (e.g. Pattern.quote), so a.b only matches the literal text
+"a.b", and .* doesn't match everything.
+roleId: only users whose roleIds array contains this value.
+active: true or false. If it's absent, return both.
+
+totalItems and totalPages must count only the filtered users.
+
+Tests: search=DOE finds jdoe, and so does search=stackora.local (matched in email). search=.* matches
+nothing unless a user's text contains ".*". roleId=VIEWER&active=true filters correctly. Filters and paging work
+together.
+
+12b-3: Paging + search for roles
+
+Apply the same paging to GET /api/roles, using the same PageResponse, the same page/size rules and the same
+400 errors:
+
+search: case-insensitive "contains" on _id (roleId), roleName or description, regex-escaped.
+Sort by roleName case-insensitively, then by _id.
+Items keep the existing RoleResponse shape.
+
+Don't change GET /api/apps (it stays a plain array), GET /api/user-access/{userId}, the get-by-id endpoints,
+or create, update and delete. Internal code that needs every user or role, such as checking which users have a
+role before deleting it, must keep using its own queries, not the paged endpoint.
+
+12b-4: Indexes + docs
+
+Create Mongo indexes at startup (idempotent):
+users.userName, with collation strength 2 if supported
+users.roleIds
+roles.roleName, with collation strength 2 if supported
+roles.appAccess.appId
+Update the OpenAPI/Swagger docs for both list endpoints: the query parameters, their defaults and limits, and
+the PageResponse shape.
+Update the README's endpoint table.
+
+Check: the app starts twice in a row without index errors. All existing tests still pass.
